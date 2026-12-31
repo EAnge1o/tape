@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import socketserver
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -196,6 +197,18 @@ def openai_sse(body: dict) -> bytes:
 # HTTP plumbing
 # ---------------------------------------------------------------------------
 
+class MockServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_bind(self):
+        # HTTPServer.server_bind() calls socket.getfqdn(), which can stall for
+        # many seconds on some CI runners (notably macOS). 127.0.0.1 needs no lookup.
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = host
+        self.server_port = port
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -250,7 +263,7 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> int:
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 9999
     max_requests = int(sys.argv[2]) if len(sys.argv) > 2 else 0
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = MockServer(("127.0.0.1", port), Handler)
     server.max_requests = max_requests  # 0 = serve forever
     server.count = 0
     print(f"mock-llm listening on http://127.0.0.1:{port} (drift={DRIFT}, max_requests={max_requests})", flush=True)

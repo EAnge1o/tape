@@ -75,6 +75,14 @@ fn free_port() -> u16 {
     l.local_addr().unwrap().port()
 }
 
+/// Tests that bind ports run one at a time inside this test binary, so a port
+/// handed out by `free_port()` can never be grabbed by a sibling test.
+static PORT_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn port_lock() -> std::sync::MutexGuard<'static, ()> {
+    PORT_LOCK.lock().unwrap_or_else(|p| p.into_inner())
+}
+
 fn wait_for_port(port: u16, secs: u64) -> bool {
     let start = Instant::now();
     while start.elapsed() < Duration::from_secs(secs) {
@@ -345,6 +353,7 @@ fn combined_layers_replay_and_ci_annotations() {
         eprintln!("skipping: python not found");
         return;
     };
+    let _ports = port_lock();
     let tmp = TempDir::new("combined");
     let mock_port = free_port();
     let proxy_port = free_port();
@@ -362,7 +371,7 @@ fn combined_layers_replay_and_ci_annotations() {
         .stderr(Stdio::null())
         .spawn()
         .expect("spawn mock upstream");
-    assert!(wait_for_port(mock_port, 15), "mock upstream did not start");
+    assert!(wait_for_port(mock_port, 30), "mock upstream did not start");
 
     // live run: `tape rec` wraps the MCP server over stdio AND runs the HTTP
     // recording proxy on the same trace
@@ -494,6 +503,7 @@ fn combined_layers_replay_and_ci_annotations() {
 
 #[test]
 fn legacy_formats_are_read_transparently() {
+    let _ports = port_lock();
     let tmp = TempDir::new("legacy");
     let t = tape();
     let root = tmp.path();
@@ -658,6 +668,7 @@ fn find_subslice(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 
 #[test]
 fn http_rec_replay_and_strict_miss() {
+    let _ports = port_lock();
     let tmp = TempDir::new("http");
     let t = tape();
     let root = tmp.path();
@@ -821,6 +832,7 @@ fn anthropic_sse_is_recorded_normalized_and_replayed() {
         eprintln!("skipping: python not found");
         return;
     };
+    let _ports = port_lock();
     let tmp = TempDir::new("sse");
     let mock_port = free_port();
     let proxy_port = free_port();
@@ -837,7 +849,7 @@ fn anthropic_sse_is_recorded_normalized_and_replayed() {
         .stderr(Stdio::null())
         .spawn()
         .expect("spawn mock upstream");
-    assert!(wait_for_port(mock_port, 15), "mock upstream did not start");
+    assert!(wait_for_port(mock_port, 30), "mock upstream did not start");
 
     let rec_cmd = format!(
         "\"{t}\" rec --name sse-demo --listen 127.0.0.1:{proxy_port} --upstream http://127.0.0.1:{mock_port} -- \"{py}\" \"{}\"",
