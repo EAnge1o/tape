@@ -1,0 +1,22 @@
+[package]
+name = "tape"
+version = "0.1.0"
+edition = "2021"
+description = "Unified tape recorder and offline replay for LLM, MCP and HTTP agent runs (rec / play / diff / ci)"
+license = "MIT"
+repository = "https://github.com/EAnge1o/tape"
+readme = "README.md"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# default-features off: no `color` feature -> no windows-sys (broken windows-gnu toolchain locally)
+clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions"] }
+tiny_http = "0.12"
+base64 = "0.22"
+serde_yaml_ng = "0.10"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true

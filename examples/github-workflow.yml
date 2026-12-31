@@ -1,0 +1,29 @@
+# Drop this into .github/workflows/ of your agent repository.
+#
+# 1. Record once locally and commit the tape (it contains no API keys):
+#      tape rec --name demo --listen 127.0.0.1:8787 --upstream https://api.anthropic.com \
+#        -- python my_mcp_server.py        # agent points its base URL at 127.0.0.1:8787
+#      git add .tape/runs/
+# 2. Every pull request replays the tape offline ($0, no network) and gets one
+#    annotation per drift, e.g.
+#      ::error title=tape · 第 4 步 tool call 参数变了::search: 参数变化字段: query
+name: agent-regression
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  tape-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - uses: EAnge1o/tape@main
+        with:
+          run: demo                 # newest .tape/runs/*-demo
+          command: python agent.py  # runs offline against the tape

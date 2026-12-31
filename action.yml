@@ -1,0 +1,48 @@
+name: "tape ci"
+description: "Offline replay of a recorded LLM/MCP/HTTP agent run, with a GitHub annotation for every drift"
+author: "EAnge1o"
+branding:
+  icon: "disc"
+  color: "purple"
+
+inputs:
+  run:
+    description: "Baseline run to replay: a run name under .tape/runs (plus legacy tapedeck/mcptape/mocktape roots) or a path"
+    required: true
+  command:
+    description: "Agent command to run under offline replay, e.g. 'python agent.py' (omit to diff against a second recorded run)"
+    required: false
+    default: ""
+  args:
+    description: "Extra arguments passed to `tape ci` (e.g. '--context 3' or '--json')"
+    required: false
+    default: ""
+  tape-bin:
+    description: "Path to a prebuilt tape binary; when empty, tape is built from source with cargo"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Build tape from source
+      if: inputs.tape-bin == ''
+      shell: bash
+      run: |
+        cargo build --release --manifest-path "$GITHUB_ACTION_PATH/Cargo.toml"
+        BIN="$GITHUB_ACTION_PATH/target/release/tape"
+        [ -f "$BIN.exe" ] && BIN="$BIN.exe"
+        echo "TAPE_BIN=$BIN" >> "$GITHUB_ENV"
+        echo "$(dirname "$BIN")" >> "$GITHUB_PATH"
+    - name: Use prebuilt tape
+      if: inputs.tape-bin != ''
+      shell: bash
+      run: echo "TAPE_BIN=${{ inputs.tape-bin }}" >> "$GITHUB_ENV"
+    - name: tape ci
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.command }}" ]; then
+          "$TAPE_BIN" ci "${{ inputs.run }}" ${{ inputs.args }} -- ${{ inputs.command }}
+        else
+          "$TAPE_BIN" ci "${{ inputs.run }}" ${{ inputs.args }}
+        fi
