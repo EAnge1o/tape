@@ -1,6 +1,18 @@
-# 📼 tape
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="tape — Record once. Replay forever. Diff what drifted." width="920">
+</p>
 
-**One binary, three layers, one timeline.** Record an agent run once (REC ⏺), replay it offline for free (PLAY ▶), diff exactly what drifted (⏩), and let a pull request fail with a GitHub annotation naming the step — `第 4 步 tool call 参数变了；第 7 步最终答案漂移`.
+<p align="center">
+  <a href="https://github.com/EAnge1o/tape/actions/workflows/ci.yml"><img src="https://github.com/EAnge1o/tape/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f5b83d.svg" alt="License: MIT"></a>
+  <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/Rust-1.70%2B-f2883d.svg" alt="Rust"></a>
+  <a href="https://eange1o.github.io/tape/"><img src="https://img.shields.io/badge/landing-page-efe6d0.svg" alt="Landing page"></a>
+  <a href="docs/brand.md"><img src="https://img.shields.io/badge/brand-guide-b69cff.svg" alt="Brand guide"></a>
+</p>
+
+<h3 align="center">Record once. Replay forever. Diff what drifted.</h3>
+
+<p align="center"><b>One binary, three layers, one timeline.</b> Record an agent run once (REC ⏺), replay it offline for free (PLAY ▶), diff exactly what drifted (⏩), and let a pull request fail with a GitHub annotation naming the step — <code>第 4 步 tool call 参数变了；第 7 步最终答案漂移</code>.</p>
 
 `tape` is the Rust rewrite that merges three recorders into one:
 
@@ -28,6 +40,10 @@
 | PR regression | custom glue | **`tape ci` + GitHub annotations + job summary** |
 | Data | uploaded to a third party | **local files you can commit and `cat`** |
 | Legacy tapes | — | reads tapedeck / mcptape / mocktape as-is |
+
+![tape demo: rec → report → tape ci, rendered from real command output](docs/demo.svg)
+
+*(Rendered from real command output by [`scripts/make_demo_svg.py`](scripts/make_demo_svg.py) — not staged.)*
 
 ## Install
 
@@ -266,6 +282,12 @@ cargo fmt --all -- --check
 ```
 
 `examples/` holds the fixtures used by the tests and the README: `mock_llm_server.py` (deterministic Anthropic/OpenAI upstream, JSON + SSE), `demo_mcp_server.py`, `demo_mcp_client.py`, `demo_agent.py` (a two-layer agent).
+
+## Brand
+
+- Landing page: <https://eange1o.github.io/tape/>
+- Brand guide: [docs/brand.md](docs/brand.md) — palette, typography, the mark, the three-lane graphic, voice
+- Assets: [docs/assets/](docs/assets/) — `mark.svg`, `logo.svg`, `banner.svg`, `social.svg`, `favicon.svg`
 
 ## License
 

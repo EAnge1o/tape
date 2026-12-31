@@ -1,6 +1,18 @@
-# 📼 tape
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="tape — 录一次，永久离线重放，精确 diff 出漂移" width="920">
+</p>
 
-**一个二进制，三层，一条时间线。** 把一次 agent 运行录下来（REC ⏺），之后离线免费重放（PLAY ▶），精确 diff 出哪里漂移了（⏩），并让 PR 直接收到 GitHub annotation：`第 4 步 tool call 参数变了；第 7 步最终答案漂移`。
+<p align="center">
+  <a href="https://github.com/EAnge1o/tape/actions/workflows/ci.yml"><img src="https://github.com/EAnge1o/tape/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f5b83d.svg" alt="License: MIT"></a>
+  <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/Rust-1.70%2B-f2883d.svg" alt="Rust"></a>
+  <a href="https://eange1o.github.io/tape/"><img src="https://img.shields.io/badge/landing-page-efe6d0.svg" alt="Landing page"></a>
+  <a href="docs/brand.md"><img src="https://img.shields.io/badge/brand-guide-b69cff.svg" alt="品牌规范"></a>
+</p>
+
+<h3 align="center">录一次，永久离线重放，精确 diff 出漂移。</h3>
+
+<p align="center"><b>一个二进制，三层，一条时间线。</b> 把一次 agent 运行录下来（REC ⏺），之后离线免费重放（PLAY ▶），精确 diff 出哪里漂移了（⏩），并让 PR 直接收到点名步骤的 GitHub annotation —— <code>第 4 步 tool call 参数变了；第 7 步最终答案漂移</code>。</p>
 
 `tape` 是把三个录制器合并成一个 Rust 二进制的重写版：
 
@@ -28,6 +40,10 @@
 | PR 回归 | 自己写胶水 | **`tape ci` + GitHub annotations + job summary** |
 | 数据 | 上传第三方 | **本地文件，可 commit、可 `cat`** |
 | 旧磁带 | — | 直接读 tapedeck / mcptape / mocktape |
+
+![tape 演示：rec → report → tape ci，由真实命令输出渲染](docs/demo.svg)
+
+*（由 [`scripts/make_demo_svg.py`](scripts/make_demo_svg.py) 从真实命令输出渲染而成，不是摆拍。）*
 
 ## 安装
 
@@ -263,6 +279,12 @@ cargo fmt --all -- --check
 ```
 
 `examples/` 里是测试与 README 用的夹具：`mock_llm_server.py`（确定性的 Anthropic/OpenAI 上游，JSON + SSE）、`demo_mcp_server.py`、`demo_mcp_client.py`、`demo_agent.py`（一个两层 agent）。
+
+## 品牌
+
+- 落地页：<https://eange1o.github.io/tape/>
+- 品牌规范：[docs/brand.md](docs/brand.md) —— 配色、字体、标志、三层时间线图形、文案口吻
+- 品牌资产：[docs/assets/](docs/assets/) —— `mark.svg`、`logo.svg`、`banner.svg`、`social.svg`、`favicon.svg`
 
 ## License
 

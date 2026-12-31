@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1046" viewBox="0 0 1180 1046" role="img" aria-label="tape demo: rec, report and tape ci, rendered from real command output">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10141c"/>
+      <stop offset="1" stop-color="#0a0d12"/>
+    </linearGradient>
+  </defs>
+  <rect width="1180" height="1046" rx="18" fill="url(#bg)"/>
+      <rect x="0" y="34" width="1180" height="220" rx="14" fill="#0f141c" stroke="#232b36" stroke-width="1.5"/>
+    <circle cx="24" cy="53" r="5.5" fill="#ff5f57"/><circle cx="43" cy="53" r="5.5" fill="#febc2e"/><circle cx="62" cy="53" r="5.5" fill="#28c840"/>
+    <text x="84" y="58" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" fill="#8b949e">REC  ·  tape rec — one trace, three layers</text>
+    <line x1="0" y1="70" x2="1180" y2="70" stroke="#232b36" stroke-width="1"/>
+    <text x="28" y="102" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#8b949e" xml:space="preserve">tape: recording HTTP proxy on http://127.0.0.1:8787 -&gt; http://127.0.0.1:9999</text>
+    <text x="28" y="124" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#b69cff" xml:space="preserve">[mcp] server: demo-tools tools: echo, add</text>
+    <text x="28" y="146" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">tape: rec #5 [llm] POST /v1/messages -&gt; 200 (2ms) claude-sonnet-4-5</text>
+    <text x="28" y="168" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#b69cff" xml:space="preserve">[mcp] tools/call add {"a": 2, "b": 3} -&gt; 5</text>
+    <text x="28" y="190" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">tape: rec #8 [llm] POST /v1/messages -&gt; 200 (2ms) claude-sonnet-4-5</text>
+    <text x="28" y="212" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">final answer: The answer is 5.</text>
+    <text x="28" y="234" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="700" fill="#f5b83d" xml:space="preserve">[recorded 9 events -&gt; .tape/runs/20261231-144027-demo-live | llm=2 mcp=7]</text>
+    <rect x="0" y="276" width="1180" height="396" rx="14" fill="#0f141c" stroke="#232b36" stroke-width="1.5"/>
+    <circle cx="24" cy="295" r="5.5" fill="#ff5f57"/><circle cx="43" cy="295" r="5.5" fill="#febc2e"/><circle cx="62" cy="295" r="5.5" fill="#28c840"/>
+    <text x="84" y="300" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" fill="#8b949e">REPORT  ·  tape report demo-live — the cross-layer timeline</text>
+    <line x1="0" y1="312" x2="1180" y2="312" stroke="#232b36" stroke-width="1"/>
+    <text x="28" y="344" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">run .tape/runs/20261231-144027-demo-live  (name: demo-live, 9 steps: llm=2, mcp=7, source: tape)</text>
+    <text x="28" y="366" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">  recorded_at: 2026-12-31T14:40:27Z</text>
+    <text x="28" y="388" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">  upstream: http://127.0.0.1:9999</text>
+    <text x="28" y="410" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">  server: python examples/demo_mcp_server.py</text>
+    <text x="28" y="432" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">  protocol: 2025-06-18</text>
+    <text x="28" y="454" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">   #        time  layer  what</text>
+    <text x="28" y="476" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#b69cff" xml:space="preserve">   0        4.3ms  mcp    c2s request initialize</text>
+    <text x="28" y="498" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#b69cff" xml:space="preserve">   1       79.1ms  mcp    s2c response initialize (74.9ms)</text>
+    <text x="28" y="520" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#b69cff" xml:space="preserve">   2       79.5ms  mcp    c2s notification notifications/initialized</text>
+    <text x="28" y="542" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#b69cff" xml:space="preserve">   3       79.8ms  mcp    c2s request tools/list</text>
+    <text x="28" y="564" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#b69cff" xml:space="preserve">   4       80.0ms  mcp    s2c response tools/list (0.3ms)</text>
+    <text x="28" y="586" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#f5b83d" xml:space="preserve">   5      210.5ms  llm    model claude-sonnet-4-5 [in 42 / out 17 tok] -&gt; I'll add them with the add tool. (1.8ms)</text>
+    <text x="28" y="608" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#b69cff" xml:space="preserve">   6      211.6ms  mcp    c2s request tools/call add</text>
+    <text x="28" y="630" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#b69cff" xml:space="preserve">   7      211.9ms  mcp    s2c response tools/call (0.3ms)</text>
+    <text x="28" y="652" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#f5b83d" xml:space="preserve">   8      215.3ms  llm    model claude-sonnet-4-5 [in 42 / out 17 tok] -&gt; The answer is 5. (1.5ms)</text>
+    <rect x="0" y="694" width="1180" height="286" rx="14" fill="#0f141c" stroke="#232b36" stroke-width="1.5"/>
+    <circle cx="24" cy="713" r="5.5" fill="#ff5f57"/><circle cx="43" cy="713" r="5.5" fill="#febc2e"/><circle cx="62" cy="713" r="5.5" fill="#28c840"/>
+    <text x="84" y="718" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" fill="#8b949e">CI  ·  AGENT_TOOL_ARGS=2,4 tape ci demo-live --github -- python examples/demo_agent.py</text>
+    <line x1="0" y1="730" x2="1180" y2="730" stroke="#232b36" stroke-width="1"/>
+    <text x="28" y="762" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="700" fill="#f5b83d" xml:space="preserve">summary: 第 6 步 tool call 参数变了；第 8 步最终答案漂移</text>
+    <text x="28" y="784" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="700" fill="#c9d1d9" xml:space="preserve">step 6  [mcp]  tool call 参数变了</text>
+    <text x="28" y="806" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">  A: {"a":2,"b":3}</text>
+    <text x="28" y="828" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">  B: {"a":2,"b":4}</text>
+    <text x="28" y="850" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="700" fill="#c9d1d9" xml:space="preserve">step 8  [llm]  最终答案漂移</text>
+    <text x="28" y="872" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">  A: {"stop_reason":"end_turn","text":"The answer is 5."}</text>
+    <text x="28" y="894" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#c9d1d9" xml:space="preserve">  B: {"stop_reason":"tool_use","text":"I'll add them with the add tool.","tool_calls":[{"arguments":{"a":2,"b":3},"name":"add"}]}</text>
+    <text x="28" y="916" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="13" font-weight="400" fill="#ff8a7a" xml:space="preserve">exit: 1 (content drift)</text>
+    <text x="28" y="938" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" fill="#ff8a7a" xml:space="preserve">::error title=tape · 第 6 步 tool call 参数变了::add: 参数变化字段: b%0AA: {"a":2,"b":3}%0AB: {"a":2,"b":4}</text>
+    <text x="28" y="960" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" fill="#ff8a7a" xml:space="preserve">::error title=tape · 第 8 步最终答案漂移::最终回答变了: "The answer is 5." → "I'll add them with the add tool."%0AA: {"stop_reason":"end_turn","text":"Th…</text>
+  <text x="590" y="1030" text-anchor="middle" font-family="'JetBrains Mono','Cascadia Code','SF Mono',Consolas,ui-monospace,monospace" font-size="11.5" fill="#5b6470">rendered from real command output by scripts/make_demo_svg.py — not staged</text>
+</svg>

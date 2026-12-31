@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="tape — Record once. Replay forever. Diff what drifted.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#121722"/>
+      <stop offset="1" stop-color="#0b0e13"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5b83d"/>
+      <stop offset="1" stop-color="#f2883d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.12" cy="0.1" r="0.7">
+      <stop offset="0" stop-color="#f5b83d" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#f5b83d" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 H 0 V 28" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="360" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="360" rx="18" fill="url(#grid)"/>
+  <rect width="1280" height="360" rx="18" fill="url(#glow)"/>
+  <rect x="1" y="1" width="1278" height="358" rx="17" fill="none" stroke="#2d333b" stroke-width="1.5"/>
+
+  <!-- cassette -->
+  <g>
+    <rect x="56" y="60" width="178" height="116" rx="15" fill="#161c26" stroke="url(#amber)" stroke-width="3"/>
+    <rect x="78" y="78" width="134" height="48" rx="8" fill="#0d1117" stroke="#f5b83d" stroke-width="1.6"/>
+    <g fill="none" stroke="url(#amber)" stroke-width="2.6">
+      <circle cx="108" cy="102" r="14"/>
+      <circle cx="182" cy="102" r="14"/>
+    </g>
+    <circle cx="108" cy="102" r="4.6" fill="#f5b83d"/>
+    <circle cx="182" cy="102" r="4.6" fill="#f5b83d"/>
+    <line x1="126" y1="102" x2="164" y2="102" stroke="#f5b83d" stroke-width="2" stroke-dasharray="3 4" opacity=".7"/>
+    <circle cx="84" cy="143" r="4.6" fill="#f5b83d"/>
+    <circle cx="100" cy="143" r="4.6" fill="#b69cff"/>
+    <circle cx="116" cy="143" r="4.6" fill="#79c0ff"/>
+    <path d="M 94 176 H 196 L 212 198 H 76 Z" fill="#0d1117" stroke="#30363d" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="112" cy="187" r="3.8" fill="none" stroke="#3b4451" stroke-width="1.5"/>
+    <circle cx="178" cy="187" r="3.8" fill="none" stroke="#3b4451" stroke-width="1.5"/>
+    <circle cx="220" cy="68" r="4.4" fill="#ff5a4d"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="266" y="140" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="104" font-weight="800" letter-spacing="-2" fill="url(#amber)">tape</text>
+
+  <circle cx="274" cy="164" r="4.6" fill="#f5b83d"/>
+  <circle cx="289" cy="164" r="4.6" fill="#b69cff"/>
+  <circle cx="304" cy="164" r="4.6" fill="#79c0ff"/>
+  <text x="320" y="170" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="18" fill="#9aa4b2">flight recorder for agent runs</text>
+
+  <!-- tagline -->
+  <text x="56" y="332" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="22" fill="#c9d1d9">Record once. Replay forever. Diff what drifted.</text>
+
+  <!-- the multi-track timeline: three layers on one clock -->
+  <g>
+    <rect x="680" y="44" width="548" height="264" rx="16" fill="#0d1117" stroke="#2d333b" stroke-width="1.5"/>
+    <text x="704" y="78" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="15" fill="#8b949e">one trace, three layers, one clock</text>
+
+    <!-- llm lane -->
+    <text x="704" y="120" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="15" font-weight="700" fill="#f5b83d">llm</text>
+    <line x1="756" y1="115" x2="1204" y2="115" stroke="#1e2530" stroke-width="2"/>
+    <rect x="776" y="103" width="58" height="24" rx="6" fill="#f5b83d"/>
+    <text x="785" y="119" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="11" font-weight="700" fill="#0d1117">model</text>
+    <rect x="1030" y="103" width="98" height="24" rx="6" fill="#f5b83d"/>
+    <text x="1039" y="119" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="11" font-weight="700" fill="#0d1117">final answer</text>
+
+    <!-- mcp lane -->
+    <text x="704" y="174" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="15" font-weight="700" fill="#b69cff">mcp</text>
+    <line x1="756" y1="169" x2="1204" y2="169" stroke="#1e2530" stroke-width="2"/>
+    <rect x="848" y="157" width="44" height="24" rx="6" fill="#b69cff"/>
+    <text x="857" y="173" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="11" font-weight="700" fill="#140f24">init</text>
+    <rect x="900" y="157" width="82" height="24" rx="6" fill="#b69cff"/>
+    <text x="909" y="173" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="11" font-weight="700" fill="#140f24">tools/call</text>
+    <rect x="1100" y="157" width="48" height="24" rx="6" fill="#b69cff"/>
+    <text x="1108" y="173" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="11" font-weight="700" fill="#140f24">resp</text>
+
+    <!-- http lane -->
+    <text x="704" y="228" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="15" font-weight="700" fill="#79c0ff">http</text>
+    <line x1="756" y1="223" x2="1204" y2="223" stroke="#1e2530" stroke-width="2"/>
+    <rect x="776" y="211" width="46" height="24" rx="6" fill="#79c0ff"/>
+    <text x="785" y="227" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="11" font-weight="700" fill="#0d1117">GET</text>
+    <rect x="1150" y="211" width="52" height="24" rx="6" fill="#79c0ff"/>
+    <text x="1158" y="227" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="11" font-weight="700" fill="#0d1117">POST</text>
+
+    <!-- playhead -->
+    <line x1="1044" y1="92" x2="1044" y2="286" stroke="#ff5a4d" stroke-width="2"/>
+    <path d="M 1037 84 H 1051 L 1044 96 Z" fill="#ff5a4d"/>
+
+    <!-- drift annotation -->
+    <rect x="960" y="252" width="232" height="28" rx="14" fill="#2a1f12" stroke="#f5b83d" stroke-width="1.2"/>
+    <text x="974" y="271" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13.5" fill="#f5b83d">第 4 步 tool call 参数变了</text>
+
+    <!-- clock ticks -->
+    <text x="776" y="298" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="10" fill="#5b6470">0ms</text>
+    <text x="976" y="298" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="10" fill="#5b6470">500ms</text>
+    <text x="1170" y="298" font-family="'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace" font-size="10" fill="#5b6470">1s</text>
+  </g>
+</svg>

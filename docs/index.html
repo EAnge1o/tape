@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tape — Record once. Replay forever. Diff what drifted.</title>
+<meta name="description" content="tape is the flight recorder for AI agents: LLM calls, MCP tool calls and HTTP traffic on one timeline. Replay any run offline in a pull request and annotate the exact step that drifted.">
+<meta property="og:title" content="tape — Record once. Replay forever. Diff what drifted.">
+<meta property="og:description" content="The flight recorder for AI agents. LLM, MCP and HTTP on one tape; offline replay in PRs with GitHub annotations.">
+<meta property="og:image" content="https://eange1o.github.io/tape/assets/social.svg">
+<meta property="og:url" content="https://eange1o.github.io/tape/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0e13; --panel:#0f141c; --panel-2:#131a24; --hair:#232b36; --hair-2:#2f3947;
+  --paper:#e6edf3; --muted:#8b949e; --dim:#5b6470; --soft:#b6c0cb;
+  --amber:#f5b83d; --ember:#f2883d; --rec:#ff5a4d; --violet:#b69cff; --sky:#79c0ff;
+  --label:#efe6d0; --label-ink:#1a1408;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --disp:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --w:1160px; --pad:clamp(20px,4vw,48px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 520px at 6% -4%,rgba(245,184,61,.11),transparent 62%),
+    linear-gradient(rgba(255,255,255,.024) 1px,transparent 1px) 0 0/100% 46px,
+    linear-gradient(90deg,rgba(255,255,255,.024) 1px,transparent 1px) 0 0/46px 100%;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,transparent 72%);
+  mask-image:linear-gradient(to bottom,#000 0,transparent 72%);}
+header,main,footer{position:relative;z-index:1}
+a{color:inherit}
+h1,h2,h3{margin:0}
+::selection{background:var(--amber);color:var(--label-ink)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:2px}
+code{font-family:var(--mono)}
+.wrap{max-width:var(--w);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+
+/* nav */
+.nav{max-width:var(--w);margin:0 auto;padding:20px var(--pad);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:30px;height:30px}
+.brand b{font-family:var(--mono);font-weight:800;font-size:22px;letter-spacing:-1px;background:linear-gradient(135deg,var(--amber),var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:13.5px;color:var(--muted)}
+.nav a{text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+.nav a:hover{color:var(--paper);border-color:var(--amber)}
+
+/* hero */
+.hero{max-width:var(--w);margin:0 auto;padding:clamp(30px,5vw,70px) var(--pad) clamp(48px,7vw,96px);display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:clamp(28px,4.5vw,60px);align-items:center}
+.hero h1{font-family:var(--disp);font-weight:800;font-size:clamp(42px,5.5vw,76px);line-height:.95;letter-spacing:-.026em;margin:0 0 26px}
+.hero h1 span{display:block}
+.lede{font-size:clamp(17px,1.4vw,19.5px);color:var(--soft);max-width:46ch;margin:0 0 30px}
+.label-cmd{display:flex;align-items:stretch;max-width:100%;margin:0 0 26px;background:var(--label);border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 18px 40px -22px rgba(245,184,61,.5);font-family:var(--mono)}
+.label-cmd .stripe{flex:0 0 7px;background:linear-gradient(var(--amber),var(--ember))}
+.label-cmd code{flex:1;min-width:0;padding:11px 14px;font-size:13px;font-weight:500;color:var(--label-ink);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.label-cmd code::-webkit-scrollbar{display:none}
+.label-cmd button{flex:0 0 auto;border:0;border-left:1px dashed rgba(26,20,8,.35);background:transparent;color:var(--label-ink);font-family:var(--mono);font-size:11.5px;font-weight:600;padding:0 13px;cursor:pointer}
+.label-cmd button:hover{background:rgba(26,20,8,.08)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+.btn{font-family:var(--mono);font-size:13.5px;font-weight:600;text-decoration:none;padding:11px 18px;border-radius:8px;border:1px solid var(--hair-2);color:var(--paper);background:var(--panel)}
+.btn:hover{border-color:var(--amber);color:var(--amber)}
+.btn.primary{background:linear-gradient(135deg,var(--amber),var(--ember));color:var(--label-ink);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.07);color:var(--label-ink)}
+.hero figure{margin:0}
+.hero figcaption{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:12px;line-height:1.5}
+.timeline{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 50px rgba(0,0,0,.45))}
+.playhead{animation:sweep 9s cubic-bezier(.55,.05,.35,.95) infinite alternate}
+@keyframes sweep{from{transform:translateX(-330px)}to{transform:translateX(160px)}}
+
+/* sections */
+section{scroll-margin-top:20px}
+.sec{padding:clamp(44px,6vw,88px) 0}
+.rule{border-top:1px solid var(--hair)}
+h2{font-family:var(--disp);font-weight:800;font-size:clamp(30px,3.6vw,50px);line-height:1.02;letter-spacing:-.022em;margin:0 0 18px}
+.sec p{color:var(--soft);max-width:60ch}
+
+/* ci */
+.ci-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,4.5vw,64px);align-items:start}
+.ticks{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px;max-width:52ch}
+.ticks li{padding-left:22px;position:relative;color:var(--soft)}
+.ticks li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--amber),var(--ember))}
+.ticks code,.sec p code{font-size:.88em;background:var(--panel);border:1px solid var(--hair);border-radius:4px;padding:1px 6px;color:var(--paper)}
+.term{background:var(--panel);border:1px solid var(--hair);border-radius:14px;overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--hair)}
+.term-bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57;display:block}
+.term-bar i:nth-child(2){background:#febc2e}
+.term-bar i:nth-child(3){background:#28c840}
+.term-bar span{margin-left:8px;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term pre{margin:0;padding:16px 18px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.75;color:var(--paper);white-space:pre-wrap;overflow-wrap:anywhere}
+.t-amber{color:var(--amber);font-weight:700}
+.t-red{color:#ff8a7a}
+.t-violet{color:var(--violet)}
+.t-dim{color:var(--muted)}
+.term pre b{font-weight:700}
+
+/* layers */
+.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:38px;border-top:1px solid var(--hair)}
+.layer{padding:26px clamp(18px,2.4vw,32px) 6px 0;border-right:1px solid var(--hair);margin-right:clamp(18px,2.4vw,32px)}
+.layer:last-child{border-right:0;margin-right:0;padding-right:0}
+.layer .bar{height:4px;width:44px;border-radius:2px;margin-bottom:18px}
+.bar.llm{background:var(--amber)} .bar.mcp{background:var(--violet)} .bar.http{background:var(--sky)}
+.layer h3{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:-.5px;margin:0 0 10px}
+.layer h3.llm{color:var(--amber)} .layer h3.mcp{color:var(--violet)} .layer h3.http{color:var(--sky)}
+.layer p{margin:0 0 14px;color:var(--soft)}
+.layer .spec{font-family:var(--mono);font-size:12px;color:var(--dim);line-height:1.7}
+.legacy{margin-top:34px;font-family:var(--mono);font-size:12.5px;color:var(--dim);display:flex;gap:10px 26px;flex-wrap:wrap}
+.legacy b{color:var(--muted);font-weight:600}
+
+/* steps */
+.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,5vw,72px);border-top:1px solid var(--hair)}
+.steps li{padding:24px 0 24px;border-bottom:1px solid var(--hair)}
+.steps li:nth-child(3),.steps li:nth-child(4){border-bottom:0;padding-bottom:6px}
+.steps .n{font-family:var(--mono);font-size:11.5px;color:var(--dim);display:block;margin-bottom:8px}
+.steps .verb{font-family:var(--mono);font-size:27px;font-weight:700;letter-spacing:-1px;color:var(--paper);display:block;margin-bottom:12px}
+.steps li:nth-child(1) .verb{color:var(--amber)}
+.steps li:nth-child(2) .verb{color:var(--paper)}
+.steps li:nth-child(3) .verb{color:var(--paper)}
+.steps li:nth-child(4) .verb{color:var(--amber)}
+.steps code{display:block;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--hair);border-radius:5px;padding:9px 12px;margin-bottom:14px;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+.steps p{margin:0;font-size:15px;color:var(--soft)}
+
+/* comparison */
+.vs{width:100%;border-collapse:collapse;margin-top:34px;font-size:15.5px}
+.vs th{font-family:var(--mono);font-size:12px;font-weight:600;text-align:left;color:var(--dim);padding:0 18px 12px 0;border-bottom:1px solid var(--hair-2)}
+.vs th:last-child{color:var(--amber)}
+.vs td{padding:14px 18px 14px 0;border-bottom:1px solid var(--hair);color:var(--muted);vertical-align:top}
+.vs td:first-child{color:var(--paper);font-weight:600;width:22%}
+.vs td:last-child{color:var(--paper)}
+.vs th:not(:first-child),.vs td:not(:first-child){width:39%}
+
+/* footer */
+footer{border-top:1px solid var(--hair);margin-top:clamp(40px,6vw,80px)}
+.foot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,60px);padding-top:clamp(36px,5vw,64px);padding-bottom:26px;align-items:start}
+.foot-brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.foot-brand img{width:44px;height:44px}
+.foot-brand b{font-family:var(--mono);font-size:30px;font-weight:800;letter-spacing:-1.5px;background:linear-gradient(135deg,var(--amber),var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent}
+.foot p{color:var(--soft);max-width:40ch;margin:0 0 20px}
+.foot-links{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;font-family:var(--mono);font-size:13px}
+.foot-links a{text-decoration:none;color:var(--muted);border-bottom:1px solid transparent}
+.foot-links a:hover{color:var(--amber);border-color:var(--amber)}
+.fine{max-width:var(--w);margin:0 auto;padding:14px var(--pad) 34px;font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+
+@media (max-width:920px){
+  .hero,.ci-grid,.foot{grid-template-columns:1fr}
+  .layers{grid-template-columns:1fr}
+  .layer{border-right:0;margin-right:0;padding-right:0;border-bottom:1px solid var(--hair);padding-bottom:22px}
+  .layer:last-child{border-bottom:0}
+  .vs td:first-child{width:28%}
+}
+@media (max-width:720px){
+  .steps{grid-template-columns:1fr}
+  .steps li,.steps li:nth-child(3){border-bottom:1px solid var(--hair);padding-bottom:22px}
+  .steps li:last-child{border-bottom:0;padding-bottom:4px}
+}
+@media (max-width:560px){
+  .vs th:nth-child(2),.vs td:nth-child(2){display:none}
+  .vs td:first-child{width:40%}
+  .vs td,.vs th{font-size:14.5px;padding-right:12px}
+  .nav ul{gap:18px;font-size:13px}
+  .nav ul li:nth-child(-n+3){display:none}
+  .nav a{white-space:nowrap}
+  .foot-links{grid-template-columns:1fr}
+  .term pre{font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .playhead{animation:none;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top"><img src="assets/mark.svg" alt=""><b>tape</b></a>
+    <ul>
+      <li><a href="#ci">tape ci</a></li>
+      <li><a href="#layers">Layers</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="https://github.com/EAnge1o/tape">GitHub</a></li>
+      <li><a href="https://github.com/EAnge1o/tape/blob/main/README.zh-CN.md" lang="zh-CN">中文</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ───────────── hero ───────────── -->
+  <section class="hero">
+    <div>
+      <h1><span>Record once.</span><span>Replay forever.</span><span>Diff what drifted.</span></h1>
+      <p class="lede">tape is the flight recorder for AI agents: LLM calls, MCP tool calls and HTTP traffic on one timeline. Replay any run offline inside a pull request and get an annotation on the exact step that changed.</p>
+      <div class="label-cmd" role="group" aria-label="Install command">
+        <span class="stripe" aria-hidden="true"></span>
+        <code id="install-cmd">cargo install --git https://github.com/EAnge1o/tape</code>
+        <button type="button" id="copy-btn" aria-label="Copy install command">copy</button>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/EAnge1o/tape#readme">Read the docs</a>
+        <a class="btn" href="https://github.com/EAnge1o/tape">GitHub</a>
+      </div>
+    </div>
+
+    <figure>
+      <svg class="timeline" viewBox="0 0 640 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One trace with three lanes — llm, mcp, http — on a shared clock; a playhead crosses the final answer and two drift labels appear: 第 4 步 tool call 参数变了 and 第 7 步最终答案漂移">
+        <rect x="1" y="1" width="638" height="342" rx="18" fill="#0f141c" stroke="#232b36" stroke-width="1.5"/>
+        <text x="26" y="38" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="12.5" fill="#8b949e">one trace — three layers, one clock</text>
+
+        <!-- llm lane -->
+        <text x="26" y="97" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#f5b83d">llm</text>
+        <line x1="74" y1="92" x2="614" y2="92" stroke="#1c2430" stroke-width="2"/>
+        <rect x="100" y="79" width="64" height="26" rx="6" fill="#f5b83d"/>
+        <text x="109" y="96.5" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#0d1117">model</text>
+        <rect x="392" y="79" width="106" height="26" rx="6" fill="#f5b83d"/>
+        <text x="401" y="96.5" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#0d1117">final answer</text>
+
+        <!-- mcp lane -->
+        <text x="26" y="157" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#b69cff">mcp</text>
+        <line x1="74" y1="152" x2="614" y2="152" stroke="#1c2430" stroke-width="2"/>
+        <rect x="176" y="139" width="84" height="26" rx="6" fill="#b69cff"/>
+        <text x="185" y="156.5" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#140f24">initialize</text>
+        <rect x="272" y="139" width="84" height="26" rx="6" fill="#b69cff"/>
+        <text x="281" y="156.5" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#140f24">tools/call</text>
+        <rect x="478" y="139" width="76" height="26" rx="6" fill="#b69cff"/>
+        <text x="487" y="156.5" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#140f24">response</text>
+
+        <!-- http lane -->
+        <text x="26" y="217" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#79c0ff">http</text>
+        <line x1="74" y1="212" x2="614" y2="212" stroke="#1c2430" stroke-width="2"/>
+        <rect x="100" y="199" width="90" height="26" rx="6" fill="#79c0ff"/>
+        <text x="109" y="216.5" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#0d1117">GET /users</text>
+        <rect x="524" y="199" width="84" height="26" rx="6" fill="#79c0ff"/>
+        <text x="533" y="216.5" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="11.5" font-weight="700" fill="#0d1117">POST /run</text>
+
+        <!-- playhead (the one animation on this page) -->
+        <g class="playhead">
+          <line x1="436" y1="66" x2="436" y2="290" stroke="#ff5a4d" stroke-width="2"/>
+          <path d="M 429 58 H 443 L 436 70 Z" fill="#ff5a4d"/>
+        </g>
+
+        <!-- cassette-label drift callouts -->
+        <g transform="rotate(-1.4 436 262)">
+          <rect x="316" y="248" width="240" height="30" rx="3" fill="#efe6d0"/>
+          <rect x="316" y="248" width="6" height="30" fill="#f5b83d"/>
+          <text x="334" y="268.5" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13.5" font-weight="600" fill="#1a1408">第 4 步 tool call 参数变了</text>
+        </g>
+        <g transform="rotate(1 440 300)">
+          <rect x="388" y="286" width="200" height="30" rx="3" fill="#efe6d0"/>
+          <rect x="388" y="286" width="6" height="30" fill="#f5b83d"/>
+          <text x="406" y="306.5" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13.5" font-weight="600" fill="#1a1408">第 7 步最终答案漂移</text>
+        </g>
+
+        <!-- clock ticks -->
+        <text x="100" y="336" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="10" fill="#5b6470">0ms</text>
+        <text x="330" y="336" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="10" fill="#5b6470">500ms</text>
+        <text x="566" y="336" font-family="'IBM Plex Mono',ui-monospace,Consolas,monospace" font-size="10" fill="#5b6470">1s</text>
+      </svg>
+      <figcaption>One recorded run: <code>llm</code>, <code>mcp</code> and <code>http</code> events share a single millisecond clock. The playhead is the step that drifted.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ───────────── tape ci ───────────── -->
+  <section class="sec rule" id="ci">
+    <div class="wrap ci-grid">
+      <div>
+        <h2>A failing check that names the step.</h2>
+        <p><code>tape ci</code> replays a recorded run while your current code runs: LLM and HTTP answers come from an in-process replay server, MCP servers replay through <code>tape play</code>. What the code actually did becomes an observed trace, diffed against the baseline one layer at a time.</p>
+        <ul class="ticks">
+          <li>Offline and free — no model calls, no network, no API keys.</li>
+          <li>One <code>::error</code> annotation per drift, plus a summary line and a table in the job summary.</li>
+          <li>Works with plain <code>python agent.py</code> — the command only needs its base URL pointed at the replay server.</li>
+        </ul>
+      </div>
+      <div class="term" aria-label="tape ci output">
+        <div class="term-bar"><i></i><i></i><i></i><span>AGENT_TOOL_ARGS=2,4 tape ci demo-live --github -- python agent.py</span></div>
+<pre><span class="t-amber">summary: 第 6 步 tool call 参数变了；第 8 步最终答案漂移</span>
+
+<b>step 6  [<span class="t-violet">mcp</span>]  tool call 参数变了</b>
+  <span class="t-dim">A:</span> {"a":2,"b":3}
+  <span class="t-dim">B:</span> {"a":2,"b":4}
+
+<b>step 8  [<span class="t-amber">llm</span>]  最终答案漂移</b>
+  <span class="t-dim">A:</span> {"stop_reason":"end_turn","text":"The answer is 5."}
+  <span class="t-dim">B:</span> {"stop_reason":"tool_use","text":"I'll add them with the add tool.",…}
+
+<span class="t-red">::error title=tape · 第 6 步 tool call 参数变了::add: 参数变化字段: b%0AA: {"a":2,"b":3}%0AB: {"a":2,"b":4}</span>
+<span class="t-red">::error title=tape · 第 8 步最终答案漂移::最终回答变了: "The answer is 5." → "I'll add them with the add tool."</span>
+<span class="t-red">exit: 1 (content drift)</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── layers ───────────── -->
+  <section class="sec rule" id="layers">
+    <div class="wrap">
+      <h2>Three layers, one tape.</h2>
+      <p>Each layer is recorded and matched the way that layer actually drifts — then written to the same trace file, on the same clock.</p>
+      <div class="layers">
+        <article class="layer">
+          <div class="bar llm"></div>
+          <h3 class="llm">LLM</h3>
+          <p>Model calls are normalized to <code>{text, tool_calls, stop_reason}</code> so two recordings compare by meaning, not by request ids. Raw bytes are kept for byte-faithful replay, SSE included.</p>
+          <p class="spec">OpenAI Chat, Responses, Anthropic, Gemini, Ollama<br>JSON and text/event-stream</p>
+        </article>
+        <article class="layer">
+          <div class="bar mcp"></div>
+          <h3 class="mcp">MCP</h3>
+          <p>A transparent stdio proxy files every JSON-RPC message. Replay matches a call by content — method and JSON-equal params — so parallel and pipelined tool calls never false-positive.</p>
+          <p class="spec">initialize, tools/list, tools/call<br>requests, responses, notifications</p>
+        </article>
+        <article class="layer">
+          <div class="bar http"></div>
+          <h3 class="http">HTTP</h3>
+          <p>Everything else behind the same proxy. Replay matches method, path, query and body fingerprint; a miss serves the closest recorded exchange and is counted as drift.</p>
+          <p class="spec">reverse proxy on 127.0.0.1<br>volatile headers and secrets never stored</p>
+        </article>
+      </div>
+      <div class="legacy">
+        <span><b>Reads legacy tapes as-is</b></span>
+        <span>tapedeck <code>.tapedeck/runs</code></span>
+        <span>mcptape <code>.mcptape/runs</code></span>
+        <span>mocktape <code>cassettes/*.yaml</code></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── how it works ───────────── -->
+  <section class="sec rule" id="how">
+    <div class="wrap">
+      <h2>Four verbs, one tape.</h2>
+      <ol class="steps">
+        <li>
+          <span class="n">01</span>
+          <span class="verb">rec</span>
+          <code>tape rec --name demo \
+  --listen 127.0.0.1:8787 \
+  --upstream https://api.anthropic.com \
+  -- python mcp_server.py</code>
+          <p>Wrap an MCP server over stdio, point a base URL at the HTTP proxy, or both in one process.</p>
+        </li>
+        <li>
+          <span class="n">02</span>
+          <span class="verb">play</span>
+          <code>tape play demo --listen 127.0.0.1:8787
+tape play demo   # MCP over stdio</code>
+          <p>Offline replay of the same run: recorded answers, recorded tool results, zero live calls.</p>
+        </li>
+        <li>
+          <span class="n">03</span>
+          <span class="verb">diff</span>
+          <code>tape diff demo-stable demo-drift</code>
+          <p>First divergence per layer, with context. Exit 0 identical, 1 content drift, 2 structural drift.</p>
+        </li>
+        <li>
+          <span class="n">04</span>
+          <span class="verb">ci</span>
+          <code>tape ci demo -- python agent.py</code>
+          <p>Replay the baseline against current code, annotate every drift in the pull request, summarize in the job.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ───────────── comparison ───────────── -->
+  <section class="sec rule" id="why">
+    <div class="wrap">
+      <h2>Not a dashboard. A recorder.</h2>
+      <table class="vs">
+        <thead>
+          <tr><th></th><th>Cloud eval / observability</th><th>tape</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Position</td><td>Watch runs in a dashboard</td><td>Reproduce runs from a tape</td></tr>
+          <tr><td>Replay</td><td>Re-calls models and tools — money, changing state</td><td>Serves recorded answers, offline, $0</td></tr>
+          <tr><td>Cross-layer</td><td>Spans in separate systems</td><td>LLM and MCP calls aligned on one timeline</td></tr>
+          <tr><td>PR regression</td><td>Custom glue</td><td><code>tape ci</code> with GitHub annotations</td></tr>
+          <tr><td>Data</td><td>Uploaded to a third party</td><td>Local files you can commit and cat</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="foot-brand"><img src="assets/mark.svg" alt=""><b>tape</b></div>
+      <p>Record once. Replay forever. Diff what drifted. The flight recorder for LLM, MCP and HTTP agent runs.</p>
+      <div class="label-cmd" role="group" aria-label="Install command">
+        <span class="stripe" aria-hidden="true"></span>
+        <code>cargo install --git https://github.com/EAnge1o/tape</code>
+      </div>
+    </div>
+    <ul class="foot-links">
+      <li><a href="https://github.com/EAnge1o/tape">GitHub repository</a></li>
+      <li><a href="https://github.com/EAnge1o/tape/blob/main/README.md">README (English)</a></li>
+      <li><a href="https://github.com/EAnge1o/tape/blob/main/README.zh-CN.md">README (中文)</a></li>
+      <li><a href="https://github.com/EAnge1o/tape/blob/main/docs/brand.md">Brand guide</a></li>
+      <li><a href="https://github.com/EAnge1o/tape/blob/main/docs/demo.svg">Terminal demo</a></li>
+      <li><a href="https://github.com/EAnge1o/tape/blob/main/CHANGELOG.md">Changelog</a></li>
+      <li><a href="https://github.com/EAnge1o/tape/blob/main/LICENSE">License (MIT)</a></li>
+    </ul>
+  </div>
+  <p class="fine">MIT · built in Rust · a 2.3 MB binary, no C dependencies · v0.1.0</p>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('copy-btn');
+  var code = document.getElementById('install-cmd');
+  if (!btn || !code) return;
+  btn.addEventListener('click', function () {
+    var text = code.textContent;
+    function done(ok) {
+      btn.textContent = ok ? 'copied' : 'press Ctrl+C';
+      setTimeout(function () { btn.textContent = 'copy'; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else {
+      done(false);
+    }
+  });
+})();
+</script>
+</body>
+</html>
