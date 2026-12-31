@@ -360,8 +360,9 @@ pub fn run_rec_http(
             }
             Ok(None) => {}
             Err(e) => {
-                eprintln!("tape: HTTP proxy recv error: {e}");
-                break;
+                // A single client connection can hiccup (e.g. a port probe that closed
+                // before sending a request); tiny_http reports it here. Keep serving.
+                eprintln!("tape: HTTP proxy connection error: {e}");
             }
         }
         handlers.retain(|h| !h.is_finished());
@@ -682,7 +683,11 @@ impl ReplayServer {
                         handlers.push(thread::spawn(move || handle_replay_request(request, state)));
                     }
                     Ok(None) => {}
-                    Err(_) => break,
+                    Err(e) => {
+                        // Per-connection error reported by tiny_http's accept thread —
+                        // not fatal for the server (see run_rec_http).
+                        eprintln!("tape: replay server connection error: {e}");
+                    }
                 }
                 handlers.retain(|h| !h.is_finished());
             }
