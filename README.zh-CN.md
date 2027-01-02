@@ -53,6 +53,8 @@ cargo install --path .          # → PATH 里多一个 tape
 cargo build --release           # → target/release/tape
 ```
 
+[Releases](https://github.com/EAnge1o/tape/releases) 附有预编译二进制：Linux（x86_64）、macOS（Apple Silicon 与 Intel）、Windows（x86_64）；解压对应压缩包，把 `tape` 放进 `PATH` 即可。
+
 纯 Rust 依赖，不需要 C 工具链。`http://` 上游走内置 HTTP/1.1 客户端；`https://` 上游走系统 `curl`（Windows 10+、macOS、GitHub 托管 runner 都自带）。
 
 ## 60 秒上手

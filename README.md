@@ -53,6 +53,8 @@ cargo install --path .          # → tape on PATH
 cargo build --release           # → target/release/tape
 ```
 
+Prebuilt binaries for Linux (x86_64), macOS (Apple Silicon and Intel) and Windows (x86_64) are attached to [Releases](https://github.com/EAnge1o/tape/releases): unpack the archive for your platform and put `tape` on your `PATH`.
+
 No C toolchain needed (pure-Rust dependencies). `http://` upstreams are forwarded over a built-in HTTP/1.1 client; `https://` upstreams are forwarded through the system `curl` binary (ships with Windows 10+, macOS and the GitHub-hosted runners).
 
 ## 60 seconds
