@@ -52,7 +52,9 @@ jobs:
           name="tape-${{ inputs.tag || github.ref_name }}-${{ matrix.target }}"
           mkdir -p "dist/$name"
           cp "target/${{ matrix.target }}/release/tape" "dist/$name/"
-          cp README.md README.zh-CN.md LICENSE CHANGELOG.md "dist/$name/"
+          for f in README.md README.zh-CN.md LICENSE CHANGELOG.md; do
+            if [ -f "$f" ]; then cp "$f" "dist/$name/"; fi
+          done
           tar -C dist -czf "dist/$name.tar.gz" "$name"
       - name: Package (Windows)
         if: runner.os == 'Windows'
@@ -61,12 +63,16 @@ jobs:
           $name = "tape-${{ inputs.tag || github.ref_name }}-${{ matrix.target }}"
           New-Item -ItemType Directory -Force -Path "dist/$name" | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/tape.exe" "dist/$name/"
-          Copy-Item -Path README.md, README.zh-CN.md, LICENSE, CHANGELOG.md -Destination "dist/$name/"
+          foreach ($f in 'README.md','README.zh-CN.md','LICENSE','CHANGELOG.md') {
+            if (Test-Path $f) { Copy-Item $f "dist/$name/" }
+          }
           Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}
-          path: dist/*
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
           if-no-files-found: error
 
   release:
